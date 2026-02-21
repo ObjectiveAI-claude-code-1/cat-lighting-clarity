@@ -1,0 +1,159 @@
+{
+  "type": "scalar.function",
+  "input_schema": {
+    "type": "object",
+    "description": "A photograph containing a cat, to be evaluated for how effectively its lighting reveals the cat as a subject.",
+    "properties": {
+      "image": {
+        "type": "image",
+        "description": "A photograph of a cat. The function evaluates whether the lighting in this image effectively reveals the cat to the viewer — whether the cat's features are legible, the luminance is balanced, and the colors are rendered with fidelity. No metadata or camera settings are needed; the photograph itself contains everything the function requires."
+      }
+    },
+    "required": [
+      "image"
+    ]
+  },
+  "tasks": [
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Looking at this photograph, can you clearly make out the cat's physical features — the texture of its fur, the shape of its face, the detail in its eyes, and the contour of its body?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "Yes, the cat's features are clearly visible. I can see the texture of the fur, the structure of the face, the detail in the eyes, and the shape of the body without any difficulty. The lighting does an effective job of revealing the cat."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "I can make out some of the cat's features, but others are unclear. Parts of the fur, face, or body are partially obscured — either lost in brightness or hidden in shadow — making it harder to see the full detail of the cat."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The cat's features are very difficult to distinguish. The lighting has made the cat largely illegible — its fur lacks visible texture, its face lacks structure, and its body blends into its surroundings. I cannot clearly see the cat."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "developer",
+          "content": [
+            {
+              "type": "text",
+              "text": "You are evaluating photographs of cats for practical lighting quality. You are not judging artistic merit, mood, or beauty. Focus only on whether the brightness levels across the cat's body preserve visible detail, avoiding the extremes of overexposure and deep shadow that destroy information."
+            }
+          ]
+        },
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Examine the cat in this photograph."
+            },
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Is the brightness across the cat's body well-balanced, or are there areas where overexposure or deep shadow have destroyed visible detail?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The brightness across the cat is well-balanced. There are no areas of blown-out overexposure or impenetrable shadow. The light stays within a range that preserves detail from the brightest highlights of the fur to the darkest shadows, and the cat's form is fully visible throughout."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The brightness is partially balanced, but there are areas where detail is compromised. Some regions of the cat are pushed into overexposure or lost in shadow, reducing visibility in those areas, though the cat overall is still mostly recognizable."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "The brightness is severely imbalanced. Large areas of the cat are either blown out to featureless white or buried in deep, impenetrable shadow. These extremes have destroyed significant visual information, making much of the cat's body difficult or impossible to see clearly."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    },
+    {
+      "type": "vector.completion",
+      "skip": null,
+      "messages": [
+        {
+          "role": "user",
+          "content": [
+            {
+              "type": "text",
+              "text": "Here is a photograph of a cat."
+            },
+            {
+              "$jmespath": "input.image"
+            },
+            {
+              "type": "text",
+              "text": "Do the colors of this cat appear natural and true to life? Or has the lighting introduced a color cast that distorts the cat's actual coloring — such as an unnatural green, orange, blue, or purple tint?"
+            }
+          ]
+        }
+      ],
+      "responses": [
+        [
+          {
+            "type": "text",
+            "text": "The cat's colors appear natural and true to life. The lighting has not introduced any noticeable color cast, and the fur looks the way one would expect it to in person. The coloring is coherent and undistorted."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "There is a mild color cast affecting the cat's appearance. The lighting has shifted the colors somewhat — the fur doesn't look entirely natural — but the distortion is moderate and does not severely interfere with seeing the cat clearly."
+          }
+        ],
+        [
+          {
+            "type": "text",
+            "text": "There is a strong, unnatural color cast dominating the cat's appearance. The lighting has significantly distorted the cat's coloring, making the fur look wrong in a way that actively interferes with perceiving the cat clearly and naturally."
+          }
+        ]
+      ],
+      "output": {
+        "$starlark": "output[\"scores\"][0] * 1.0 + output[\"scores\"][1] * 0.5 + output[\"scores\"][2] * 0.0"
+      }
+    }
+  ],
+  "description": "`cat-lighting-clarity` is a scalar function that scores how effectively the lighting in a photograph reveals a cat to the viewer. It evaluates three qualities — feature legibility, luminance balance, and chromatic fidelity — and returns a value between 0 and 1. It judges visibility, not beauty."
+}
